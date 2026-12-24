@@ -2,19 +2,120 @@
 @tailwind components;
 @tailwind utilities;
 
-.color-change {
-    text-align: center;
-    background: linear-gradient(55deg, #fcfcfc, #004cff, #ffffff);
-    background-size: 300%;
-    -webkit-background-clip: text;
-    color: transparent;
-    animation: colorChange 5s ease infinite;
+@layer base {
+  html {
+    @apply bg-ink text-fog;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
   }
-  
-  @keyframes colorChange {
-    0% { background-position: 0%; }
-    50% { background-position: 100%; }
-    100% { background-position: 0%; }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
-  
-  
+
+  body {
+    @apply font-sans text-[1.0625rem] leading-relaxed antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid theme("colors.signal.DEFAULT");
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .on-paper :focus-visible {
+    outline-color: theme("colors.signal.deep");
+  }
+
+  ::selection {
+    @apply bg-signal text-ink;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Satu keluarga font, tiga lebar: wide untuk judul, normal untuk teks, narrow untuk data. */
+  .wide {
+    font-stretch: 122%;
+    @apply font-bold leading-[0.98] tracking-[-0.03em];
+  }
+
+  .narrow {
+    font-stretch: 80%;
+  }
+
+  .section-title {
+    @apply wide text-[clamp(2.25rem,5.2vw,4.25rem)];
+  }
+
+  .link {
+    @apply underline decoration-1 underline-offset-[0.3em] transition-colors duration-200 hover:decoration-[3px];
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded px-5 font-semibold transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-signal text-ink hover:bg-fog;
+  }
+
+  .btn-secondary {
+    @apply border border-fog-muted/60 hover:border-fog hover:bg-fog hover:text-ink;
+  }
+
+  details > summary {
+    @apply cursor-pointer list-none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  dialog::backdrop {
+    background: transparent;
+  }
+}
+
+/* Reveal digerakkan posisi scroll oleh browser: tanpa JS, dan konten tetap terlihat bila tidak didukung. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 180px;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+}
