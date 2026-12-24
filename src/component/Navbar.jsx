@@ -1,59 +1,101 @@
-import { useNavigate } from "react-router-dom";
-import avatar from "../assets/avatar.png";
-// import Gundam from "../component/Gundam";
-// import Gundam2 from "../component/Gundam2";
+import { useEffect, useRef, useState } from "react";
+import { navigation, profile } from "../data/content";
+
+const useActiveSection = () => {
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setActive(current.target.id);
+      },
+      { rootMargin: "-40% 0px -59%" },
+    );
+    document.querySelectorAll("main > section").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  return active;
+};
+
 const Navbar = () => {
-  const navigate = useNavigate();
+  const active = useActiveSection();
+  const menu = useRef(null);
 
-  const navItems = [
-    { label: 'Home', action: () => navigate('/') },
-    { label: 'About', action: () => navigate('/about') },
-    { label: 'Project', action: () => navigate('/project') },
-    { label: 'Skill', action: () => navigate('/skill') }
-  ];
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => desktop.matches && menu.current?.close();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   return (
-    <nav className="relative flex flex-col sm:flex-row items-center justify-between py-6 sm:py-8 lg:py-12">
-      <div className="relative z-10 flex items-center space-x-4">
-        <div className="ring ring-primary ring-offset-2 ring-offset-base-100 rounded-full">
-          <img 
-            src={avatar} 
-            alt="Profile"
-            className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full"
-          />
-        </div>
-        <div>
-          <h1 className="text-base sm:text-2xl lg:text-3xl font-bold">Biography</h1>
-          <div className="flex gap-1 text-xs sm:text-sm lg:text-lg">
-            <span>My name is Oktorino and I am a</span>
-            <span className="text-primary color-change">Web Developer.</span>
-          </div>
-        </div>
-      </div>
+    <header className="sticky top-0 z-30 border-b border-ink-line bg-ink">
+      <nav aria-label="Main" className="page flex h-16 items-center justify-between">
+        <a href="#top" className="wide flex min-h-11 items-center text-xl">
+          Oktorino
+        </a>
 
-      <div className="mt-4 sm:mt-0">
-        <ul className="flex items-center space-x-2 sm:space-x-4">
-          {navItems.map((item) => (
-            <li key={item.label}>
-              <button
-                onClick={item.action}
-                className="btn btn-sm hover:bg-black rounded-lg px-3 py-1
-                         text-xs sm:text-sm lg:text-base
-                         min-h-0 h-8 sm:h-9 lg:h-10"
+        <ul className="hidden items-center gap-6 md:flex lg:gap-8">
+          {navigation.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                aria-current={active === id ? "location" : undefined}
+                className="flex h-16 items-center border-b-[3px] border-transparent pt-[3px] text-base text-fog-muted transition-colors duration-200 hover:text-fog aria-[current]:border-signal aria-[current]:text-fog"
               >
-                {item.label}
-              </button>
+                {label}
+              </a>
             </li>
           ))}
         </ul>
-      </div>
 
-      {/* <div className="absolute -z-10 left-0 sm:-left-16 lg:-left-32">
-        <Gundam />
-      </div>
-      <div className="absolute -z-10 right-0 sm:-right-16 lg:-right-32">
-        <Gundam2 />
-      </div> */}
-    </nav>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => menu.current.showModal()}
+          className="-mr-3 min-h-11 px-3 font-semibold md:hidden"
+        >
+          Menu
+        </button>
+      </nav>
+
+      <dialog
+        ref={menu}
+        aria-label="Menu"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-ink text-fog"
+      >
+        <div className="page flex min-h-full flex-col pb-8">
+          <div className="flex h-16 shrink-0 items-center justify-between">
+            <span className="wide text-xl">Oktorino</span>
+            <button
+              type="button"
+              onClick={() => menu.current.close()}
+              className="-mr-3 min-h-11 px-3 font-semibold"
+            >
+              Close
+            </button>
+          </div>
+          <ul className="my-auto py-6">
+            {navigation.map(({ id, label }) => (
+              <li key={id} className="border-b border-ink-line">
+                <a
+                  href={`#${id}`}
+                  onClick={() => menu.current.close()}
+                  className="wide block py-4 text-[2rem]"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={profile.cvEnglish} download className="btn btn-primary">
+            Download CV
+          </a>
+        </div>
+      </dialog>
+    </header>
   );
 };
 
